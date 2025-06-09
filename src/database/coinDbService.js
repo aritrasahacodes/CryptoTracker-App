@@ -1,0 +1,97 @@
+import * as SQLite from 'expo-sqlite';
+
+const db = SQLite.openDatabaseSync('coins_data.db');
+
+export const createTable = async () => {
+    try {
+
+      db.execSync(`
+      CREATE TABLE IF NOT EXISTS cryptocoins (
+        symbol TEXT PRIMARY KEY NOT NULL,
+        logoUrl TEXT,
+        name TEXT,
+        currentPrice REAL,
+        priceChangePercentage24h REAL,
+        isFav bool
+      );
+      `);
+      console.log('✅ Table created cryptocoins');
+      return db;
+    } catch (error) {
+      console.error('❌ Error creating table', error);
+    }
+  };
+
+ export const insertIntoTable = async (coinData) => {
+    try {
+        db.execSync(`DELETE FROM cryptocoins;`);
+
+        
+      coinData.map((coin) => {
+        db.runSync(
+          `INSERT OR IGNORE INTO cryptocoins (symbol, logoUrl, name, currentPrice, priceChangePercentage24h, isFav)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [
+            coin.symbol,
+            coin.image,
+            coin.name,
+            coin.current_price,
+            coin.price_change_percentage_24h,
+            0
+          ]
+        );
+      });
+    console.log('✅ Data Inserted in coins1');
+    } catch (error) {
+      console.error('❌ Error inserting data:', error);
+    }
+  }
+
+  export const addToFavourites = (coinsymbol) =>{
+    const isFav = 1;  
+    try{
+        db.runSync(
+            `UPDATE cryptocoins
+             SET isFav = ?
+             WHERE symbol = ?`,
+            [isFav, coinsymbol]
+          );
+
+    } catch(error) {
+        console.error('❌ Error in addToFavourites:', error);
+    }
+  }
+
+  export const removeFromFavourites = (coinsymbol) => {
+    const isFav = 0;  
+    try{
+        db.runSync(
+            `UPDATE cryptocoins
+             SET isFav = ?
+             WHERE symbol = ?`,
+            [isFav, coinsymbol]
+          );
+
+    } catch(error) {
+        console.error('❌ Error in removeFromFavourites:', error);
+    }
+
+  }
+
+  export const checkIfTableExists = () =>{
+    try{
+      const result = db.getAllSync(`
+      SELECT name FROM sqlite_master 
+      WHERE type='table' AND name='cryptocoins';
+    `);
+      if (result.length > 0) {
+        console.log('✅ Table "cryptocoins" exists');
+        return true;
+      } else {
+        console.log('ℹ️ Table "cryptocoins" does NOT exist');
+        return false;
+      }
+    } catch (error) {
+      console.error('❌ Error in checkIfTableExists:', error);
+    }
+  }
