@@ -27,7 +27,6 @@ const ListItem = ({
 }: ListItemProps) => {
 
   const toggleFavourite = () => {
-    onToggleFavourite(symbol, !isFavourite);
     if (isFavourite) {
       setIsFavourite(false);
       isFav= false;
@@ -35,6 +34,7 @@ const ListItem = ({
       setIsFavourite(true);
       isFav= true;
     }
+    onToggleFavourite(symbol, !isFavourite);
     console.log("Togglefavourite ",symbol,isFavourite)
   };
 

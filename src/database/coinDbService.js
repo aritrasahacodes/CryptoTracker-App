@@ -4,14 +4,13 @@ const db = SQLite.openDatabaseSync('coins_data.db');
 
 export const createTable = async () => {
     try {
-
       db.execSync(`
       CREATE TABLE IF NOT EXISTS cryptocoins (
         symbol TEXT PRIMARY KEY NOT NULL,
         logoUrl TEXT,
         name TEXT,
-        currentPrice REAL,
-        priceChangePercentage24h REAL,
+        current_price REAL,
+        price_change_percentage_24h REAL,
         isFav bool
       );
       `);
@@ -29,7 +28,7 @@ export const createTable = async () => {
         
       coinData.map((coin) => {
         db.runSync(
-          `INSERT OR IGNORE INTO cryptocoins (symbol, logoUrl, name, currentPrice, priceChangePercentage24h, isFav)
+          `INSERT OR IGNORE INTO cryptocoins (symbol, logoUrl, name, current_price, price_change_percentage_24h, isFav)
            VALUES (?, ?, ?, ?, ?, ?)`,
           [
             coin.symbol,

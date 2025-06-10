@@ -1,9 +1,10 @@
 import { View, Text, FlatList } from 'react-native';
 import tw from 'tailwind-react-native-classnames';
 import ListItem from '@/components/ListItem';
-import { useEffect, useState } from 'react';
-import { getFavouritesfromTable } from '@/src/database/coinDbService';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getFavouritesfromTable, insertIntoTable } from '@/src/database/coinDbService';
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService';
+import { useFocusEffect } from 'expo-router';
 
 
 
@@ -11,10 +12,40 @@ import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbServic
 
 export default function Favourites() {
 
-  const [coinData, setCoinData] = useState([]);
+  const [coinData, setCoinData] = useState<any[]>([])
+  const [favChanged,setFavChanged] = useState(0)
+  const ws = useRef<WebSocket | null>(null);
 
+ useFocusEffect(
+    useCallback(() => {
+
+      const getFavouritelist = async () => {
+        try {
+          const favouritesList = await getFavouritesfromTable();
+          if (Array.isArray(favouritesList)) {
+            setCoinData(favouritesList);
+          } else {
+            console.warn("⚠️ Favourites returned is not an array:", favouritesList);
+            setCoinData([]);
+          }
+          // console.log( "=======", favouritesList,typeof(favouritesList),Array.isArray(favouritesList))
+        } catch (error) {
+          console.error('❌ Error in getFavouritelist:', error);
+        }
+    
+      }
+      getFavouritelist();
+
+    
+      return () => {
+        // Do something when the screen is unfocused
+        // Useful for cleanup functions
+      };
+    }, [])
+  );
 
 useEffect(()=>{
+
   const getFavouritelist = async () => {
     try {
       const favouritesList = await getFavouritesfromTable();
@@ -31,7 +62,8 @@ useEffect(()=>{
 
   }
   getFavouritelist();
-})
+
+},[favChanged])
 
 
 
@@ -42,8 +74,61 @@ useEffect(()=>{
         } else {
           await removeFromFavourites(symbol);
         }
+
+        setFavChanged(prevData => prevData + 1);
   };
 
+
+  useEffect(() => {
+    const ws = new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr');
+
+    ws.onopen = () => {
+      console.log(' Favourite WebSocket connection opened');
+    };
+
+    ws.onmessage = (event) => {
+      const updates = JSON.parse(event.data);
+ 
+
+      setCoinData((prevData) => {
+        if (!prevData || !prevData.length) return prevData;
+
+        const updated = prevData.map((coin) => {
+          const coinSymbolUSDT = coin.symbol.toUpperCase() + 'USDT';
+
+          const matchedUpdate = updates.find((u: any) => u.s === coinSymbolUSDT);
+
+          
+
+          if (!matchedUpdate) return coin;
+
+          const newPrice = parseFloat(matchedUpdate.c);
+          const openPrice = parseFloat(matchedUpdate.o);
+          const changePercent = ((newPrice - openPrice) / openPrice) * 100;
+
+          return {
+            ...coin,
+            current_price: newPrice,
+            price_change_percentage_24h: changePercent,
+          };
+        });
+        return updated;
+      });
+
+    };
+
+    ws.onerror = (error) => {
+      console.error('Favourite WebSocket error:', error);
+    };
+  
+    ws.onclose = () => {
+      console.log('Favourite WebSocket connection closed');
+    };  
+
+    return () => {
+      ws.close();
+    };
+  }, []);
 
   return (
     <View style={tw`flex-1`}>
@@ -62,8 +147,8 @@ useEffect(()=>{
             symbol={item.symbol}
             logoUrl={item.logoUrl}
             name={item.name}
-            currentPrice={item.currentPrice}
-            priceChangePercentage24h={item.priceChangePercentage24h}
+            currentPrice={item.current_price}
+            priceChangePercentage24h={item.price_change_percentage_24h}
             isFav={item.isFav}
             onToggleFavourite={handleToggleFavourite}
           />

@@ -8,13 +8,14 @@ import { HelloWave } from '@/components/HelloWave';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getCryptodata } from '../../src/api/CryptoService';
 import ListItem from '@/components/ListItem';
 import {createTable, insertIntoTable, checkIfTableExists, getCoinsfromTable} from '@/src/database/coinDbService';
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
 import {getFavouritelist, } from '@/src/api/FavouriteService'
 import {useFavouriteCoins} from '@/src/api/FavouriteService';
+import { useFocusEffect } from 'expo-router';
 
 
 
@@ -29,9 +30,10 @@ export default function HomeScreen() {
 
   const ws = useRef<WebSocket | null>(null);
 
+  useFocusEffect(
+    useCallback(() => {
 
-  useEffect(() => {
-    console.log('📍 Database location:', `${FileSystem.documentDirectory}SQLite/`);
+      console.log('📍 Database location:', `${FileSystem.documentDirectory}SQLite/`);
 
     const fetchCryptodata = async () => {
       setisLoading(true);
@@ -43,7 +45,6 @@ export default function HomeScreen() {
 
       const initialCoinList = await getCryptodata();
       
-      // setData(initialCoinList)
       await insertIntoTable(initialCoinList);
       const coinList = await getCoinsfromTable();
       setData(coinList);
@@ -51,7 +52,37 @@ export default function HomeScreen() {
       setisLoading(false);
     }
     fetchCryptodata();
-  }, [])
+
+    
+      return () => {
+        // Do something when the screen is unfocused
+        // Useful for cleanup functions
+      };
+    }, [])
+  );
+
+
+  // useEffect(() => {
+  //   console.log('📍 Database location:', `${FileSystem.documentDirectory}SQLite/`);
+
+  //   const fetchCryptodata = async () => {
+  //     setisLoading(true);
+
+  //     const tableExists = checkIfTableExists();
+  //     if (!tableExists) {
+  //       createTable(); 
+  //     }
+
+  //     const initialCoinList = await getCryptodata();
+      
+  //     await insertIntoTable(initialCoinList);
+  //     const coinList = await getCoinsfromTable();
+  //     setData(coinList);
+
+  //     setisLoading(false);
+  //   }
+  //   fetchCryptodata();
+  // }, [])
 
 
 
