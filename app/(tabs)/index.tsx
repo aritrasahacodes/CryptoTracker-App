@@ -9,16 +9,18 @@ import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { useEffect, useRef, useState } from 'react';
-import { getCryptodata } from '../../src/api/CryptoService'
+import { getCryptodata } from '../../src/api/CryptoService';
 import ListItem from '@/components/ListItem';
-import {createTable, insertIntoTable, checkIfTableExists} from '@/src/database/coinDbService'
+import {createTable, insertIntoTable, checkIfTableExists, getCoinsfromTable} from '@/src/database/coinDbService';
+import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
+import {getFavouritelist, } from '@/src/api/FavouriteService'
+import {useFavouriteCoins} from '@/src/api/FavouriteService';
 
 
 
 
 
 
-const selectedCoins = ['btcusdt'];
 
 export default function HomeScreen() {
 
@@ -26,8 +28,6 @@ export default function HomeScreen() {
   const [data, setData] = useState<any[]>([]);
 
   const ws = useRef<WebSocket | null>(null);
-
-  
 
 
   useEffect(() => {
@@ -38,12 +38,15 @@ export default function HomeScreen() {
 
       const tableExists = checkIfTableExists();
       if (!tableExists) {
-        createTable(); // sync + transactionSafe
+        createTable(); 
       }
 
       const initialCoinList = await getCryptodata();
-      setData(initialCoinList)
-      insertIntoTable(initialCoinList);
+      
+      // setData(initialCoinList)
+      await insertIntoTable(initialCoinList);
+      const coinList = await getCoinsfromTable();
+      setData(coinList);
 
       setisLoading(false);
     }
@@ -116,13 +119,17 @@ export default function HomeScreen() {
     );
   }
 
-  function Normal (){
 
-  }
+  const handleToggleFavourite = async (symbol: string, newValue: boolean) => {
+    console.log("========== HOME handleToggleFavourite");
+    if (newValue) {
+      await addToFavourites(symbol);
+    } else {
+      await removeFromFavourites(symbol);
+    }
+  };
 
-  const  Hello = () => {
 
-  }
   return (
 
     <View style={tw`flex-1`}>
@@ -135,16 +142,17 @@ export default function HomeScreen() {
 
 
       <FlatList
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.symbol}
         data={data}
         renderItem={({ item }) => (
           <ListItem
-            name={item.name}
             symbol={item.symbol}
+            logoUrl={item.logoUrl}
+            name={item.name}
             currentPrice={item.current_price}
             priceChangePercentage24h={item.price_change_percentage_24h}
-            logoUrl={item.image}
-            isFav={false}
+            isFav={item.isFav}
+            onToggleFavourite={handleToggleFavourite}
           />
         )}
       />

@@ -7,35 +7,41 @@ import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbServic
 
 
 type ListItemProps = {
+  symbol: string;
     name: string;
-    symbol: string;
+    logoUrl: string;
     currentPrice: number;
     priceChangePercentage24h: number;
-    logoUrl: string;
     isFav: boolean;
+    onToggleFavourite: (symbol: string, newValue: boolean) => void;
   };
 
 const ListItem = ({
-  name,
   symbol,
+  logoUrl,
+  name,
   currentPrice,
   priceChangePercentage24h,
-  logoUrl,
+  isFav,
+  onToggleFavourite
 }: ListItemProps) => {
 
-  const [isFavourite,setIsFavourite]=useState(false);
+  const toggleFavourite = () => {
+    onToggleFavourite(symbol, !isFavourite);
+    if (isFavourite) {
+      setIsFavourite(false);
+      isFav= false;
+    } else {
+      setIsFavourite(true);
+      isFav= true;
+    }
+    console.log("Togglefavourite ",symbol,isFavourite)
+  };
+
+  const [isFavourite,setIsFavourite]=useState(isFav);
   const priceChangeColor = priceChangePercentage24h >= 0 ? 'text-green-500' : 'text-red-500';
 
 
-  const toggleFavourite = () => {
-    if (isFavourite) {
-      removeFromFavourites(symbol);
-      setIsFavourite(false);
-    } else {
-      addToFavourites(symbol);
-      setIsFavourite(true);
-    }
-  };
 
     return (
         <TouchableOpacity >
@@ -64,7 +70,7 @@ const ListItem = ({
         {/* right items */}
         <View style={tw `items-end`}>
             <Text style={tw `text-sm font-medium text-black`}>${currentPrice}</Text>
-            <Text style={tw `text-xs ${priceChangeColor}`}> {priceChangePercentage24h.toFixed(2)}%</Text>
+            <Text style={tw `text-xs ${priceChangeColor}`}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
         </View>
 
 

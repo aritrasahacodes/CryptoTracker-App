@@ -24,7 +24,7 @@ export const createTable = async () => {
 
  export const insertIntoTable = async (coinData) => {
     try {
-        db.execSync(`DELETE FROM cryptocoins;`);
+        // db.execSync(`DELETE FROM cryptocoins;`);
 
         
       coinData.map((coin) => {
@@ -41,7 +41,7 @@ export const createTable = async () => {
           ]
         );
       });
-    console.log('✅ Data Inserted in coins1');
+    console.log('✅ Data Inserted in Table: cryptocoins');
     } catch (error) {
       console.error('❌ Error inserting data:', error);
     }
@@ -93,5 +93,30 @@ export const createTable = async () => {
       }
     } catch (error) {
       console.error('❌ Error in checkIfTableExists:', error);
+    }
+  }
+
+  export const getFavouritesfromTable = () => {
+    try{
+        const result = db.getAllSync(`
+          SELECT * FROM cryptocoins 
+          WHERE isFav='1';
+        `);
+
+        return result;
+    } catch (error) {
+      console.error('❌ Error in getFavouritesfromTable:', error);
+    }
+  }
+
+  export const getCoinsfromTable = () => {
+    try{
+      const result = db.getAllSync(`
+        SELECT * FROM cryptocoins;
+      `);
+
+      return result;
+    } catch(error) {
+      console.error('❌ Error in getCoinsfromTable:', error);
     }
   }

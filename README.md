@@ -6,6 +6,9 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 1. Install dependencies
 
+   eas build --platform ios --profile development
+   (to build for simulator)
+
    ```bash
    npm install
    ```
