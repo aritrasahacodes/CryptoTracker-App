@@ -18,6 +18,7 @@ export const createTable = async () => {
       return db;
     } catch (error) {
       console.error('❌ Error creating table', error);
+      throw error;
     }
   };
 
@@ -43,6 +44,7 @@ export const createTable = async () => {
     console.log('✅ Data Inserted in Table: cryptocoins');
     } catch (error) {
       console.error('❌ Error inserting data:', error);
+      throw error;
     }
   }
 
@@ -58,6 +60,7 @@ export const createTable = async () => {
 
     } catch(error) {
         console.error('❌ Error in addToFavourites:', error);
+        console.log('❌ Error in addToFavourites:', error);
     }
   }
 
@@ -73,6 +76,7 @@ export const createTable = async () => {
 
     } catch(error) {
         console.error('❌ Error in removeFromFavourites:', error);
+        console.log('❌ Error in removeFromFavourites:', error);
     }
 
   }
@@ -92,6 +96,8 @@ export const createTable = async () => {
       }
     } catch (error) {
       console.error('❌ Error in checkIfTableExists:', error);
+      console.log('❌ Error in checkIfTableExists:', error);
+      throw error;
     }
   }
 
@@ -105,6 +111,7 @@ export const createTable = async () => {
         return result;
     } catch (error) {
       console.error('❌ Error in getFavouritesfromTable:', error);
+      console.log('❌ Error in getFavouritesfromTable:', error);
     }
   }
 
@@ -117,5 +124,6 @@ export const createTable = async () => {
       return result;
     } catch(error) {
       console.error('❌ Error in getCoinsfromTable:', error);
+      console.log('❌ Error in getCoinsfromTable:', error);
     }
   }

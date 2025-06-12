@@ -37,16 +37,22 @@ export default function HomeScreen() {
     const fetchCryptodata = async () => {
       setisLoading(true);
 
-      const tableExists = checkIfTableExists();
-      if (!tableExists) {
-        createTable(); 
-      }
+      try{
+        const tableExists = checkIfTableExists();
+        if (!tableExists) {
+          createTable(); 
+        }
+  
+        const initialCoinList = await getCryptodata();
+        
+        await insertIntoTable(initialCoinList);
+        const coinList = await getCoinsfromTable();
+        setData(coinList);
 
-      const initialCoinList = await getCryptodata();
-      
-      await insertIntoTable(initialCoinList);
-      const coinList = await getCoinsfromTable();
-      setData(coinList);
+      } catch(error){
+        console.log('❌ Error in fetchCryptodata:', error);
+        console.error('❌ Error in fetchCryptodata:', error);
+      }
 
       setisLoading(false);
     }
@@ -54,35 +60,9 @@ export default function HomeScreen() {
 
     
       return () => {
-        // Do something when the screen is unfocused
-        // Useful for cleanup functions
       };
     }, [])
   );
-
-
-  // useEffect(() => {
-  //   console.log('📍 Database location:', `${FileSystem.documentDirectory}SQLite/`);
-
-  //   const fetchCryptodata = async () => {
-  //     setisLoading(true);
-
-  //     const tableExists = checkIfTableExists();
-  //     if (!tableExists) {
-  //       createTable(); 
-  //     }
-
-  //     const initialCoinList = await getCryptodata();
-      
-  //     await insertIntoTable(initialCoinList);
-  //     const coinList = await getCoinsfromTable();
-  //     setData(coinList);
-
-  //     setisLoading(false);
-  //   }
-  //   fetchCryptodata();
-  // }, [])
-
 
 
   useEffect(() => {
