@@ -29,8 +29,11 @@ export const createTable = async () => {
         
       coinData.map((coin) => {
         db.runSync(
-          `INSERT OR IGNORE INTO cryptocoins (symbol, logoUrl, name, current_price, price_change_percentage_24h, isFav)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO cryptocoins (symbol, logoUrl, name, current_price, price_change_percentage_24h, isFav)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(symbol) DO UPDATE SET
+             current_price = excluded.current_price,
+             price_change_percentage_24h = excluded.price_change_percentage_24h`,
           [
             coin.symbol,
             coin.image,
@@ -39,7 +42,7 @@ export const createTable = async () => {
             coin.price_change_percentage_24h,
             0
           ]
-        );
+        );        
       });
     console.log('✅ Data Inserted in Table: cryptocoins');
     } catch (error) {

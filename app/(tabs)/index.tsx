@@ -27,7 +27,7 @@ export default function HomeScreen() {
   const [isloading, setisLoading] = useState(true);
   const [data, setData] = useState<any[]>([]);
 
-  const ws = useRef<WebSocket | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -66,50 +66,80 @@ export default function HomeScreen() {
 
 
   useEffect(() => {
+<<<<<<< Updated upstream
     const ws = new WebSocket("wss://stream.binance.com:9443/ws/!miniTicker@arr");
+=======
+    let numberofAttempts = 0;
+>>>>>>> Stashed changes
 
-    ws.onopen = () => {
-      console.log('WebSocket connection opened');
-    };
 
-    ws.onmessage = (event) => {
-      const updates = JSON.parse(event.data);
+    function connectSocket(){
 
-      setData((prevData) => {
-        if (!prevData || !prevData.length) return prevData;
+      wsRef.current = new WebSocket(WS_URL);
+      const ws = wsRef.current;
 
-        const updated = prevData.map((coin) => {
-          const coinSymbolUSDT = coin.symbol.toUpperCase() + 'USDT';
-
-          const matchedUpdate = updates.find((u: any) => u.s === coinSymbolUSDT);
-
-          if (!matchedUpdate) return coin;
-
-          const newPrice = parseFloat(matchedUpdate.c);
-          const openPrice = parseFloat(matchedUpdate.o);
-          const changePercent = ((newPrice - openPrice) / openPrice) * 100;
-
-          return {
-            ...coin,
-            current_price: newPrice,
-            price_change_percentage_24h: changePercent,
-          };
-        });
-
-        return updated;
-      });
-    };
-
-    ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
+      ws.onopen = () => {
+        console.log('WebSocket connection opened');
+        numberofAttempts = 0;
+      };
   
-    ws.onclose = () => {
-      console.log('WebSocket connection closed');
-    };  
+      ws.onmessage = (event) => {
+        const updates = JSON.parse(event.data);
+  
+        setData((prevData) => {
+          if (!prevData || !prevData.length) return prevData;
+  
+          const updated = prevData.map((coin) => {
+            const coinSymbolUSDT = coin.symbol.toUpperCase() + 'USDT';
+  
+            const matchedUpdate = updates.find((u: any) => u.s === coinSymbolUSDT);
+  
+            if (!matchedUpdate) return coin;
+  
+            const newPrice = parseFloat(matchedUpdate.c);
+            const openPrice = parseFloat(matchedUpdate.o);
+            const changePercent = ((newPrice - openPrice) / openPrice) * 100;
+  
+            return {
+              ...coin,
+              current_price: newPrice,
+              price_change_percentage_24h: changePercent,
+            };
+          });
+  
+          return updated;
+        });
+      };
+  
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        ws.close();
+      };
+    
+      ws.onclose = () => {
+        console.log('WebSocket connection closed');
+        reconnect();
+      };  
+  
+      function reconnect(){
+  
+        const delay = Math.min(Math.pow(2,numberofAttempts)*1000,30000)
+        numberofAttempts+=1;
+
+        console.log("Connecting in ", delay/1000 ,"secs")
+
+        setTimeout(connectSocket,delay)
+        
+  
+      }
+    }
+ 
+    connectSocket();
 
     return () => {
-      ws.close();
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        wsRef.current.close();
+      }
     };
   }, []);
 
