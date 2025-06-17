@@ -14,7 +14,7 @@ import ListItem from '@/components/ListItem';
 import {createTable, insertIntoTable, checkIfTableExists, getCoinsfromTable} from '@/src/database/coinDbService';
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
 import { useFocusEffect } from 'expo-router';
-import { WS_URL } from '@env';
+// import { WS_URL } from '@env';
 
 
 
@@ -66,7 +66,7 @@ export default function HomeScreen() {
 
 
   useEffect(() => {
-    const ws = new WebSocket(WS_URL);
+    const ws = new WebSocket("wss://stream.binance.com:9443/ws/!miniTicker@arr");
 
     ws.onopen = () => {
       console.log('WebSocket connection opened');
