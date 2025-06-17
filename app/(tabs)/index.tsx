@@ -66,16 +66,13 @@ export default function HomeScreen() {
 
 
   useEffect(() => {
-<<<<<<< Updated upstream
-    const ws = new WebSocket("wss://stream.binance.com:9443/ws/!miniTicker@arr");
-=======
+
     let numberofAttempts = 0;
->>>>>>> Stashed changes
 
 
     function connectSocket(){
 
-      wsRef.current = new WebSocket(WS_URL);
+      wsRef.current = new WebSocket("wss://stream.binance.com:9443/ws/!miniTicker@arr");
       const ws = wsRef.current;
 
       ws.onopen = () => {
