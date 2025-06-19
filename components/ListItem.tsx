@@ -3,10 +3,11 @@ import React, { useEffect, useState } from 'react'
 import { Text, TouchableOpacity, View, Image, Alert, Pressable, Dimensions, StyleSheet} from 'react-native'
 import tw from 'tailwind-react-native-classnames'
 import { FontAwesome } from '@expo/vector-icons';
-import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
+import { Circle} from "@shopify/react-native-skia";
+import type { SharedValue } from "react-native-reanimated";
 import Modal from 'react-native-modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CartesianChart, Line } from "victory-native";
+import { CartesianChart, Line , useChartPressState} from "victory-native";
 
 
 
@@ -34,7 +35,9 @@ const ListItem = ({
 
   const [modalVisible, setModalVisible] = useState(false);
   const [isFavourite,setIsFavourite]=useState(isFav);
-  const priceChangeColor = priceChangePercentage24h >= 0 ? 'text-green-500' : 'text-red-500';
+  const priceChangeColor = priceChangePercentage24h >= 0 ? '#16a34a' : '#dc2626';
+  const { state, isActive } = useChartPressState({ x: 0, y: { y: 0 } });
+
 
   const ChartDATA = Array.from({ length: 31 }, (_, i) => ({
     day: i,
@@ -83,7 +86,7 @@ const ListItem = ({
         {/* right items */}
         <View style={tw `items-end`}>
             <Text style={tw `text-sm font-medium text-black`}>${currentPrice}</Text>
-            <Text style={tw `text-xs ${priceChangeColor}`}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
+            <Text style={[tw`text-xs`, { color: priceChangeColor }]}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
         </View>
 
         <Modal
@@ -121,7 +124,7 @@ const ListItem = ({
           {/* right items */}
           <View style={tw `items-end`}>
               <Text style={tw `text-lg font-medium text-black`}>${currentPrice}</Text>
-              <Text style={tw `text-xs ${priceChangeColor}`}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
+              <Text style={[tw`text-xs`, { color: priceChangeColor }]}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
           </View>
           </View>
 
@@ -130,10 +133,16 @@ const ListItem = ({
               data={sparkline7d}
               xKey="x"
               yKeys={["y"]}
+              chartPressState={state}
             >
               {({ points }) => (
-                <Line points={points.y} color="black" strokeWidth={2} />
-              )}
+          <>
+            <Line points={points.y} color={priceChangeColor} strokeWidth={3} />
+            {isActive && (
+              <ToolTip x={state.x.position} y={state.y.y.position} />
+            )}
+          </>
+        )}
             </CartesianChart>
           </View>
 
@@ -147,3 +156,8 @@ const ListItem = ({
 }
 
 export default ListItem
+
+function ToolTip({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
+  return <Circle cx={x} cy={y} r={6} color="black" />;
+}
+
