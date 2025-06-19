@@ -1,8 +1,12 @@
+import 'react-native-reanimated';
 import React, { useEffect, useState } from 'react'
-import { Text, TouchableOpacity, View, Image} from 'react-native'
+import { Text, TouchableOpacity, View, Image, Alert, Pressable, Dimensions, StyleSheet} from 'react-native'
 import tw from 'tailwind-react-native-classnames'
 import { FontAwesome } from '@expo/vector-icons';
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
+import Modal from 'react-native-modal';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { CartesianChart, Line } from "victory-native";
 
 
 
@@ -12,6 +16,7 @@ type ListItemProps = {
     logoUrl: string;
     currentPrice: number;
     priceChangePercentage24h: number;
+    sparkline7d: Array;
     isFav: boolean;
     onToggleFavourite: (symbol: string, newValue: boolean) => void;
   };
@@ -22,9 +27,21 @@ const ListItem = ({
   name,
   currentPrice,
   priceChangePercentage24h,
+  sparkline7d,
   isFav,
   onToggleFavourite
 }: ListItemProps) => {
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [isFavourite,setIsFavourite]=useState(isFav);
+  const priceChangeColor = priceChangePercentage24h >= 0 ? 'text-green-500' : 'text-red-500';
+
+  const ChartDATA = Array.from({ length: 31 }, (_, i) => ({
+    day: i,
+    highTmp: 40 + 30 * Math.random(),
+  }));
+  
+
 
   const toggleFavourite = () => {
     if (isFavourite) {
@@ -38,13 +55,9 @@ const ListItem = ({
     console.log("Togglefavourite ",symbol,isFavourite)
   };
 
-  const [isFavourite,setIsFavourite]=useState(isFav);
-  const priceChangeColor = priceChangePercentage24h >= 0 ? 'text-green-500' : 'text-red-500';
-
-
 
     return (
-        <TouchableOpacity >
+        <TouchableOpacity onPress={()=>{setModalVisible(!modalVisible)}}>
         <View style={tw`flex-row justify-between items-center p-4 bg-white rounded-lg shadow-md`} >
 
         {/* left items */}
@@ -73,7 +86,61 @@ const ListItem = ({
             <Text style={tw `text-xs ${priceChangeColor}`}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
         </View>
 
+        <Modal
+        isVisible={modalVisible}
+        style={tw`m-0 justify-end `}
+        backdropOpacity={0.2}
+        coverScreen={true}
+        animationInTiming={150}
+        onBackdropPress={() => setModalVisible(false)}>
+          <SafeAreaView style={tw ` bg-white h-2/5`}>
+          
 
+          <View style={tw`flex-row justify-between items-center p-4 bg-white rounded-lg `} >
+
+          {/* left items */}
+          <View style={tw `flex-row`}>
+            <TouchableOpacity onPress={toggleFavourite}>
+            <FontAwesome name={isFavourite ? 'heart' : 'heart-o'} size={16} color="red" />
+            </TouchableOpacity >
+
+          <Image
+            source={{
+              uri: logoUrl,
+            }}
+            style={tw`w-20 h-20 rounded-full bg-gray-200`}
+            resizeMode="contain"
+          />
+          <View style={tw`ml-4 mt-2`}>
+            <Text style={tw`text-2xl font-bold text-gray-800`}>{name}</Text>
+            <Text style={tw`text-sm text-gray-500 `}>{symbol.toUpperCase()}</Text>
+          </View>
+          </View>
+
+
+          {/* right items */}
+          <View style={tw `items-end`}>
+              <Text style={tw `text-lg font-medium text-black`}>${currentPrice}</Text>
+              <Text style={tw `text-xs ${priceChangeColor}`}> {priceChangePercentage24h != null ? priceChangePercentage24h.toFixed(2) + '%' : 'N/A'}</Text>
+          </View>
+          </View>
+
+          <View style={{ height: 200 }}>
+            <CartesianChart
+              data={sparkline7d}
+              xKey="x"
+              yKeys={["y"]}
+            >
+              {({ points }) => (
+                <Line points={points.y} color="black" strokeWidth={2} />
+              )}
+            </CartesianChart>
+          </View>
+
+
+          </SafeAreaView>
+        </Modal>
+        
         </View>
       </TouchableOpacity>
     )

@@ -1,19 +1,15 @@
+import 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { Platform, TouchableOpacity, View, Text, FlatList, ActivityIndicator } from 'react-native';
+import { Platform, TouchableOpacity, View, Text, FlatList, ActivityIndicator, Button, TextInput } from 'react-native';
 import tw from 'tailwind-react-native-classnames';
 import * as FileSystem from 'expo-file-system';
-
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getCryptodata } from '../../src/api/CryptoService';
 import ListItem from '@/components/ListItem';
 import {createTable, insertIntoTable, checkIfTableExists, getCoinsfromTable} from '@/src/database/coinDbService';
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
 import { useFocusEffect } from 'expo-router';
+import DropDownPicker from 'react-native-dropdown-picker';
 // import { WS_URL } from '@env';
 
 
@@ -26,8 +22,15 @@ export default function HomeScreen() {
 
   const [isloading, setisLoading] = useState(true);
   const [data, setData] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(null);
+  const [items, setItems] = useState([
+    {label: 'Ascending', value: 'ascending'},
+    {label: 'Decending', value: 'decending'},
+  ]);
 
   const wsRef = useRef<WebSocket | null>(null);
+
 
   useFocusEffect(
     useCallback(() => {
@@ -44,10 +47,23 @@ export default function HomeScreen() {
         }
   
         const initialCoinList = await getCryptodata();
-        
+
         await insertIntoTable(initialCoinList);
         const coinList = await getCoinsfromTable();
         setData(coinList);
+
+        setData((prev) => {
+          return prev.map((coin) => {
+            // Find matching coin in the API response (initialCoinList)
+            const matchingCoin = initialCoinList.find(c => c.symbol === coin.symbol);
+        
+            return {
+              ...coin,
+              sparkline_in_7d: matchingCoin ? matchingCoin.sparkline_in_7d : coin.sparkline_in_7d
+            };
+          });
+        });
+        setValue(null);
 
       } catch(error){
         console.log('❌ Error in fetchCryptodata:', error);
@@ -64,6 +80,30 @@ export default function HomeScreen() {
     }, [])
   );
 
+  const SortedData = (value) =>{
+        if(value){
+      setData((prevData)=>{
+        if(value=='ascending'){
+          const sortedData = prevData.slice().sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
+          return sortedData;
+        }
+        else{
+          const sortedData = prevData.slice().sort((a, b) =>
+            b.name.localeCompare(a.name)
+          );
+          return sortedData;
+        }
+      })
+    }
+  } 
+
+  useEffect(() => {
+
+    SortedData(value);
+
+  },[value])
 
   useEffect(() => {
 
@@ -79,7 +119,7 @@ export default function HomeScreen() {
         console.log('WebSocket connection opened');
         numberofAttempts = 0;
       };
-  
+
       ws.onmessage = (event) => {
         const updates = JSON.parse(event.data);
   
@@ -166,32 +206,50 @@ export default function HomeScreen() {
     }
   };
 
-
   return (
 
     <View style={tw`flex-1`}>
 
 
       {/* Header */}
-      <View style={tw`p-3 bg-blue-400`}>
+      <View style={tw`p-3 bg-blue-400 flex-row justify-between items-center`}>
+
+        <View>
         <Text style={tw`text-2xl font-bold text-white mt-11`}>Crypto Coins</Text>
+        </View>
+
+        <View style={tw`w-32 items-end mt-11`}>
+        <DropDownPicker
+                  open={open}
+                  value={value}
+                  items={items}
+                  setOpen={setOpen}
+                  setValue={setValue}
+                  setItems={setItems}
+                  placeholder='Sort by'
+                />
+        </View>
+
       </View>
 
 
       <FlatList
         keyExtractor={(item) => item.symbol}
         data={data}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          return (
           <ListItem
             symbol={item.symbol}
             logoUrl={item.logoUrl}
             name={item.name}
             currentPrice={item.current_price}
             priceChangePercentage24h={item.price_change_percentage_24h}
+            sparkline7d={item.sparkline_in_7d.price}
             isFav={item.isFav}
             onToggleFavourite={handleToggleFavourite}
           />
-        )}
+        );
+        }}
       />
     </View>
     
