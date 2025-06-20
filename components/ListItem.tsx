@@ -3,8 +3,6 @@ import React, { useEffect, useState } from 'react'
 import { Text, TouchableOpacity, View, Image, Alert, Pressable, Dimensions, StyleSheet} from 'react-native'
 import tw from 'tailwind-react-native-classnames'
 import { FontAwesome } from '@expo/vector-icons';
-import { Circle} from "@shopify/react-native-skia";
-import type { SharedValue } from "react-native-reanimated";
 import Modal from 'react-native-modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartesianChart, Line , useChartPressState} from "victory-native";
@@ -36,13 +34,8 @@ const ListItem = ({
   const [modalVisible, setModalVisible] = useState(false);
   const [isFavourite,setIsFavourite]=useState(isFav);
   const priceChangeColor = priceChangePercentage24h >= 0 ? '#16a34a' : '#dc2626';
-  const { state, isActive } = useChartPressState({ x: 0, y: { y: 0 } });
 
 
-  const ChartDATA = Array.from({ length: 31 }, (_, i) => ({
-    day: i,
-    highTmp: 40 + 30 * Math.random(),
-  }));
   
 
 
@@ -133,14 +126,10 @@ const ListItem = ({
               data={sparkline7d}
               xKey="x"
               yKeys={["y"]}
-              chartPressState={state}
             >
               {({ points }) => (
           <>
             <Line points={points.y} color={priceChangeColor} strokeWidth={3} />
-            {isActive && (
-              <ToolTip x={state.x.position} y={state.y.y.position} />
-            )}
           </>
         )}
             </CartesianChart>
@@ -157,7 +146,4 @@ const ListItem = ({
 
 export default ListItem
 
-function ToolTip({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
-  return <Circle cx={x} cy={y} r={6} color="black" />;
-}
 
