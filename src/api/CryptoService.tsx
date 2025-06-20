@@ -1,6 +1,5 @@
 import axios from 'axios';
 import moment from 'moment';
-// import { API_URL } from '@env';
 
 const formatSparkline =(numbers) => {
     const sevenDaysAgo = moment().subtract(7,'days').unix();
@@ -31,8 +30,9 @@ const formatMarketData = (data) => {
 }
 
 export const getCryptodata = async () => {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
     try {
-        const response = await axios.get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true")
+        const response = await axios.get(apiUrl)
         const data = response.data;
         
         const formattedResponse = formatMarketData(data);

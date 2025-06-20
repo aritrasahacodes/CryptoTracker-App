@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getFavouritesfromTable, insertIntoTable } from '@/src/database/coinDbService';
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService';
 import { useFocusEffect } from 'expo-router';
-// import { WS_URL } from '@env';
 
 
 
@@ -84,10 +83,11 @@ useEffect(()=>{
 
 
     let numberofAttempts =0;
+    const wsurl = process.env.EXPO_PUBLIC_WS_URL;
 
     function connectSocket(){
 
-      wsRef.current = new WebSocket("wss://stream.binance.com:9443/ws/!miniTicker@arr");
+      wsRef.current = new WebSocket(wsurl);
       const ws = wsRef.current;
   
       ws.onopen = () => {

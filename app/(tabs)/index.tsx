@@ -10,7 +10,6 @@ import {createTable, insertIntoTable, checkIfTableExists, getCoinsfromTable} fro
 import {addToFavourites, removeFromFavourites} from '@/src/database/coinDbService'
 import { useFocusEffect } from 'expo-router';
 import DropDownPicker from 'react-native-dropdown-picker';
-// import { WS_URL } from '@env';
 
 
 
@@ -30,6 +29,7 @@ export default function HomeScreen() {
   ]);
 
   const wsRef = useRef<WebSocket | null>(null);
+
 
 
   useFocusEffect(
@@ -108,11 +108,12 @@ export default function HomeScreen() {
   useEffect(() => {
 
     let numberofAttempts = 0;
+    const wsurl = process.env.EXPO_PUBLIC_WS_URL;
 
 
     function connectSocket(){
 
-      wsRef.current = new WebSocket("wss://stream.binance.com:9443/ws/!miniTicker@arr");
+      wsRef.current = new WebSocket(wsurl);
       const ws = wsRef.current;
 
       ws.onopen = () => {
@@ -244,7 +245,7 @@ export default function HomeScreen() {
             name={item.name}
             currentPrice={item.current_price}
             priceChangePercentage24h={item.price_change_percentage_24h}
-            sparkline7d={item.sparkline_in_7d.price}
+            sparkline7d={item.sparkline_in_7d?.price}
             isFav={item.isFav}
             onToggleFavourite={handleToggleFavourite}
           />
