@@ -20,7 +20,7 @@ type ListItemProps = {
     onToggleFavourite: (symbol: string, newValue: boolean) => void;
   };
 
-const ListItem = ({
+const ListItem = React.memo(({
   symbol,
   logoUrl,
   name,
@@ -51,6 +51,7 @@ const ListItem = ({
     console.log("Togglefavourite ",symbol,isFavourite)
   };
 
+  // console.log(`Rendering item: ${symbol}`);
 
     return (
         <TouchableOpacity onPress={()=>{setModalVisible(!modalVisible)}}>
@@ -142,7 +143,7 @@ const ListItem = ({
         </View>
       </TouchableOpacity>
     )
-}
+});
 
 export default ListItem
 

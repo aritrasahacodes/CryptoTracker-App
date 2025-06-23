@@ -80,6 +80,29 @@ export default function HomeScreen() {
     }, [])
   );
 
+  const handleToggleFavourite =useCallback( async (symbol: string, newValue: boolean) => {
+    console.log("========== HOME handleToggleFavourite");
+    if (newValue) {
+      await addToFavourites(symbol);
+    } else {
+      await removeFromFavourites(symbol);
+    }
+  },[]);
+
+  const renderItem = useCallback(({ item }) => (
+    <ListItem
+      symbol={item.symbol}
+      logoUrl={item.logoUrl}
+      name={item.name}
+      currentPrice={item.current_price}
+      priceChangePercentage24h={item.price_change_percentage_24h}
+      sparkline7d={item.sparkline_in_7d?.price}
+      isFav={item.isFav}
+      onToggleFavourite={handleToggleFavourite}
+    />
+  ), [handleToggleFavourite]);
+  
+
   const SortedData = (value) =>{
         if(value){
       setData((prevData)=>{
@@ -198,14 +221,6 @@ export default function HomeScreen() {
   }
 
 
-  const handleToggleFavourite = async (symbol: string, newValue: boolean) => {
-    console.log("========== HOME handleToggleFavourite");
-    if (newValue) {
-      await addToFavourites(symbol);
-    } else {
-      await removeFromFavourites(symbol);
-    }
-  };
 
   return (
 
@@ -237,20 +252,7 @@ export default function HomeScreen() {
       <FlatList
         keyExtractor={(item) => item.symbol}
         data={data}
-        renderItem={({ item }) => {
-          return (
-          <ListItem
-            symbol={item.symbol}
-            logoUrl={item.logoUrl}
-            name={item.name}
-            currentPrice={item.current_price}
-            priceChangePercentage24h={item.price_change_percentage_24h}
-            sparkline7d={item.sparkline_in_7d?.price}
-            isFav={item.isFav}
-            onToggleFavourite={handleToggleFavourite}
-          />
-        );
-        }}
+        renderItem={renderItem}
       />
     </View>
     
