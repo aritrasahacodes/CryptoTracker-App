@@ -58,9 +58,11 @@ const ListItem = React.memo(({
         <View style={tw`flex-row justify-between items-center p-4 bg-white rounded-lg shadow-md`} >
 
         {/* left items */}
-        <View style={tw `flex-row`}>
+        <View style={tw `flex-row items-center `}>
           <TouchableOpacity onPress={toggleFavourite}>
-          <FontAwesome name={isFavourite ? 'heart' : 'heart-o'} size={16} color="red" />
+          <View style={tw`justify-center items-center`}>
+          <FontAwesome name={isFavourite ? 'heart' : 'heart-o'} size={21} color="red" style={tw `mr-2`} />
+          </View>
           </TouchableOpacity >
 
         <Image
